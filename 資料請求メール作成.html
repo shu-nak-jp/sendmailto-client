@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料発送依頼フォーム</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+  :root {
+    --bg: #f4f1eb;
+    --surface: #ffffff;
+    --primary: #2c5f4a;
+    --primary-light: #3d7a61;
+    --accent: #c8a96e;
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --border: #d9d4c7;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 540px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: var(--primary);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .header-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .card-header h1 {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .card-header p {
+    color: rgba(255,255,255,0.65);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .card-body {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  label .required {
+    color: #c0392b;
+    margin-left: 3px;
+  }
+
+  input[type="text"],
+  input[type="tel"] {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.2s;
+    background: #fafaf8;
+    width: 100%;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .zip-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .zip-row input {
+    flex: 1;
+  }
+
+  .zip-btn {
+    padding: 10px 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+    font-weight: 500;
+  }
+
+  .zip-btn:hover { background: var(--primary-light); }
+
+  .zip-status {
+    font-size: 12px;
+    min-height: 16px;
+    margin-top: 2px;
+  }
+  .zip-status.ok { color: var(--primary); }
+  .zip-status.err { color: #c0392b; }
+  .zip-status.loading { color: var(--text-muted); }
+
+  .address-auto {
+    background: #f0f5f2;
+    border: 1.5px solid #b8d4c8;
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--text-muted);
+    min-height: 40px;
+  }
+
+  /* 請求内容 */
+  .items-section { display: flex; flex-direction: column; gap: 8px; }
+
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    background: #fafaf8;
+    transition: border-color 0.2s, background 0.2s;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .check-label:hover { border-color: var(--primary); background: #f0f5f2; }
+
+  .check-label input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .check-label.checked {
+    border-color: var(--primary);
+    background: #eef4f1;
+  }
+
+  /* 追加資料 */
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .add-row input {
+    flex: 1;
+  }
+
+  .add-btn {
+    padding: 10px 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 500;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+
+  .extra-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .extra-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff8ee;
+    border: 1.5px solid #e8d9b5;
+    border-radius: var(--radius);
+    padding: 8px 12px;
+  }
+
+  .extra-item span { flex: 1; }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0 2px;
+    transition: color 0.2s;
+  }
+  .del-btn:hover { color: #c0392b; }
+
+  /* 備考 */
+  textarea {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafaf8;
+    resize: vertical;
+    min-height: 72px;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .submit-btn:hover { background: var(--primary-light); }
+  .submit-btn:active { transform: scale(0.99); }
+
+  .note {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: -8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="header-icon">📋</div>
+    <div>
+      <h1>資料発送依頼フォーム</h1>
+      <p>入力後、Outlookが自動で起動します</p>
+    </div>
+  </div>
+
+  <div class="card-body">
+
+    <!-- 名前 -->
+    <div class="field">
+      <label>お名前<span class="required">*</span></label>
+      <input type="text" id="name" placeholder="例：三島 太郎" autocomplete="off">
+    </div>
+
+    <!-- 電話番号 -->
+    <div class="field">
+      <label>電話番号<span class="required">*</span></label>
+      <input type="tel" id="tel" placeholder="例：055-000-0000" autocomplete="off">
+    </div>
+
+    <!-- 郵便番号 -->
+    <div class="field">
+      <label>郵便番号<span class="required">*</span></label>
+      <div class="zip-row">
+        <input type="text" id="zip" placeholder="例：411-0035" maxlength="8" autocomplete="off"
+          oninput="formatZip(this)">
+        <button class="zip-btn" onclick="lookupZip()">住所検索</button>
+      </div>
+      <div class="zip-status" id="zipStatus"></div>
+    </div>
+
+    <!-- 自動補完住所 -->
+    <div class="field">
+      <label>都道府県・市区町村（自動入力）</label>
+      <div class="address-auto" id="addressAuto">郵便番号を入力して「住所検索」を押してください</div>
+    </div>
+
+    <!-- 番地以降 -->
+    <div class="field">
+      <label>番地・建物名など<span class="required">*</span></label>
+      <input type="text" id="addressDetail" placeholder="例：大宮町 1-1-1　三島ビル101" autocomplete="off">
+    </div>
+
+    <hr class="divider">
+
+    <!-- 請求内容 -->
+    <div class="field">
+      <label>請求内容<span class="required">*</span></label>
+      <div class="items-section">
+        <!-- 基本セット（チェック済み） -->
+        <label class="check-label checked" id="basicLabel">
+          <input type="checkbox" id="basicCheck" checked onchange="toggleLabel(this, 'basicLabel')">
+          市内一式
+        </label>
+
+        <!-- 追加資料一覧 -->
+        <div class="extra-items" id="extraItems"></div>
+
+        <!-- 追加入力欄 -->
+        <div class="add-row">
+          <input type="text" id="newItem" placeholder="追加資料名を入力…" autocomplete="off"
+            onkeydown="if(event.key==='Enter') addItem()">
+          <button class="add-btn" onclick="addItem()">＋ 追加</button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 備考 -->
+    <div class="field">
+      <label>備考（任意）</label>
+      <textarea id="note" placeholder="特記事項があれば入力してください"></textarea>
+    </div>
+
+    <!-- 送信ボタン -->
+    <button class="submit-btn" onclick="sendMail()">
+      ✉️　Outlookでメールを作成する
+    </button>
+    <p class="note">ボタンを押すと Outlook が起動し、内容が自動入力されます</p>
+
+  </div>
+</div>
+
+<script>
+  // ==============================
+  // 設定（変更はここだけ）
+  // ==============================
+  const CONFIG = {
+    to: 'ekimae@mishima-kankou.com',
+    subject: '資料発送のお願い　　　様',  // 件名テンプレート（名前は本文に入ります）
+  };
+
+  // ==============================
+  // 郵便番号フォーマット（自動ハイフン）
+  // ==============================
+  function formatZip(el) {
+    let v = el.value.replace(/[^\d]/g, '');
+    if (v.length > 3) v = v.slice(0,3) + '-' + v.slice(3,7);
+    el.value = v;
+    document.getElementById('zipStatus').textContent = '';
+    document.getElementById('zipStatus').className = 'zip-status';
+    document.getElementById('addressAuto').textContent = '郵便番号を入力して「住所検索」を押してください';
+    document.getElementById('addressAuto').style.color = '';
+    window._autoAddress = '';
+  }
+
+  // ==============================
+  // 住所検索（zipcloud API）
+  // ==============================
+  async function lookupZip() {
+    const zip = document.getElementById('zip').value.replace(/-/g,'');
+    const status = document.getElementById('zipStatus');
+    const autoEl = document.getElementById('addressAuto');
+
+    if (zip.length !== 7) {
+      status.textContent = '郵便番号は7桁で入力してください';
+      status.className = 'zip-status err';
+      return;
+    }
+
+    status.textContent = '検索中…';
+    status.className = 'zip-status loading';
+
+    try {
+      const res = await fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${zip}`);
+      const data = await res.json();
+
+      if (data.results && data.results.length > 0) {
+        const r = data.results[0];
+        const addr = r.address1 + r.address2 + r.address3;
+        autoEl.textContent = addr;
+        autoEl.style.color = '#1a1a1a';
+        window._autoAddress = addr;
+        status.textContent = '✓ 住所が見つかりました';
+        status.className = 'zip-status ok';
+      } else {
+        autoEl.textContent = '住所が見つかりませんでした';
+        autoEl.style.color = '#c0392b';
+        window._autoAddress = '';
+        status.textContent = '該当する住所がありません';
+        status.className = 'zip-status err';
+      }
+    } catch(e) {
+      status.textContent = '通信エラーが発生しました';
+      status.className = 'zip-status err';
+    }
+  }
+
+  // Enterキーで検索
+  document.getElementById('zip').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') lookupZip();
+  });
+
+  // ==============================
+  // チェックボックス見た目
+  // ==============================
+  function toggleLabel(cb, labelId) {
+    document.getElementById(labelId).classList.toggle('checked', cb.checked);
+  }
+
+  // ==============================
+  // 追加資料
+  // ==============================
+  let extraItems = [];
+
+  function addItem() {
+    const input = document.getElementById('newItem');
+    const val = input.value.trim();
+    if (!val) return;
+    extraItems.push(val);
+    input.value = '';
+    renderExtra();
+  }
+
+  function removeItem(i) {
+    extraItems.splice(i, 1);
+    renderExtra();
+  }
+
+  function renderExtra() {
+    const el = document.getElementById('extraItems');
+    el.innerHTML = extraItems.map((item, i) =>
+      `<div class="extra-item">
+        <span>・${item}</span>
+        <button class="del-btn" onclick="removeItem(${i})" title="削除">✕</button>
+      </div>`
+    ).join('');
+  }
+
+  // ==============================
+  // メール作成
+  // ==============================
+  function sendMail() {
+    const name    = document.getElementById('name').value.trim();
+    const tel     = document.getElementById('tel').value.trim();
+    const zip     = document.getElementById('zip').value.trim();
+    const auto    = window._autoAddress || document.getElementById('addressAuto').textContent;
+    const detail  = document.getElementById('addressDetail').value.trim();
+    const note    = document.getElementById('note').value.trim();
+    const basic   = document.getElementById('basicCheck').checked;
+
+    // バリデーション
+    if (!name)   { alert('お名前を入力してください'); return; }
+    if (!tel)    { alert('電話番号を入力してください'); return; }
+    if (!zip || zip.replace(/-/g,'').length !== 7)
+                 { alert('郵便番号を正しく入力してください'); return; }
+    if (!auto || auto.includes('入力して') || auto.includes('見つかりません'))
+                 { alert('住所検索を行ってください'); return; }
+    if (!detail) { alert('番地以降の住所を入力してください'); return; }
+
+    // 請求内容リスト
+    let items = [];
+    if (basic) items.push('・市内一式');
+    extraItems.forEach(i => items.push('・' + i));
+    if (items.length === 0) { alert('請求内容を1つ以上選択または入力してください'); return; }
+
+    const fullAddress = `〒${zip}　${auto}${detail}`;
+
+    const body =
+`案内所の皆さま
+
+お疲れ様です。
+
+以下のお客様より資料請求がありましたので、発送をお願いいたします。
+
+━━━━━━━━━━━━━━━━━━━━
+　お名前　　：${name} 様
+　電話番号　：${tel}
+　ご住所　　：${fullAddress}
+━━━━━━━━━━━━━━━━━━━━
+　請求内容
+${items.join('\n')}
+━━━━━━━━━━━━━━━━━━━━
+${note ? `\n備考：${note}\n` : ''}
+よろしくお願いいたします。`;
+
+    const subject = `資料発送のお願い　${name}　様`;
+
+    const mailto = `mailto:${CONFIG.to}`
+      + `?subject=${encodeURIComponent(subject)}`
+      + `&body=${encodeURIComponent(body)}`;
+
+    window.location.href = mailto;
+  }
+</script>
+</body>
+</html>
